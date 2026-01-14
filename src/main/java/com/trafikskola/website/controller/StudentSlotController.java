@@ -4,6 +4,7 @@ package com.trafikskola.website.controller;
 import com.trafikskola.website.dto.BookingDTO;
 import com.trafikskola.website.model.Booking;
 import com.trafikskola.website.model.TimeSlot;
+import com.trafikskola.website.model.TransmissionType;
 import com.trafikskola.website.model.User;
 import com.trafikskola.website.service.BookingService;
 import com.trafikskola.website.service.TimeSlotService;
@@ -16,6 +17,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Map;
 
 @RestController
 @RequestMapping("/api/slots")
@@ -45,11 +47,13 @@ public class StudentSlotController {
     @PreAuthorize("hasRole('STUDENT')")
     public BookingDTO bookSlot(
             @PathVariable Long slotId,
+            @RequestBody Map<String, String> requestBody,
             @AuthenticationPrincipal UserDetails userDetails
     ) {
+        String transmissionType = requestBody.get("transmissionType");
         User student = userService.findByEmail(userDetails.getUsername());
 
-        Booking booking= bookingService.createBooking(student,slotId);
+        Booking booking= bookingService.createBooking(student,slotId, TransmissionType.valueOf(transmissionType));
         return new BookingDTO(booking);
     }
 }

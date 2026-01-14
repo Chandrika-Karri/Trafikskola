@@ -38,19 +38,10 @@ public class BookingController {
                 .collect(Collectors.toList());
     }
 
-    // ADMIN: all bookings
-    @GetMapping("/admin")
-    @PreAuthorize("hasRole('ADMIN')")
-    public List<BookingDTO> allBookings() {
-        return bookingService.getAllBookings()
-                .stream()
-                .map(BookingDTO::new)
-                .collect(Collectors.toList());
-    }
 
     // STUDENT: cancel
     @DeleteMapping("/{id}")
-    @PreAuthorize("hasRole('STUDENT')")
+    @PreAuthorize("hasAnyRole('STUDENT')")
     public void cancel(@PathVariable Long id,
                        @AuthenticationPrincipal UserDetails userDetails) {
 
@@ -58,16 +49,7 @@ public class BookingController {
         bookingService.cancelBooking(id, student);
     }
 
-    // ADMIN: update status
-    @PutMapping("/{id}/status")
-    @PreAuthorize("hasRole('ADMIN')")
-    public BookingDTO updateStatus(@PathVariable Long id,
-                                @RequestParam Booking.Status status) {
 
-        Booking updated = bookingService.updateBookingStatus(id, status);
-        return new BookingDTO(updated);
-
-    }
 
 
 }

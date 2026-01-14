@@ -1,5 +1,6 @@
 package com.trafikskola.website.controller;
 
+import com.trafikskola.website.model.Role;
 import com.trafikskola.website.model.User;
 import com.trafikskola.website.repository.UserRepository;
 import com.trafikskola.website.security.JwtUtil;
@@ -35,7 +36,7 @@ public class AuthController {
         }
 
         user.setPassword(passwordEncoder.encode(user.getPassword()));
-        user.setRole(user.getRole() == null ? com.trafikskola.website.model.Role.STUDENT : user.getRole());
+        user.setRole(Role.STUDENT);
         User saved = userRepository.save(user);
 
         return ResponseEntity.status(HttpStatus.CREATED).body(saved);

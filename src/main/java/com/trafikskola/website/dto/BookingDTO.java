@@ -3,23 +3,24 @@ package com.trafikskola.website.dto;
 import com.trafikskola.website.model.Booking;
 import com.trafikskola.website.model.TimeSlot;
 
-import java.time.LocalDate;
-import java.time.LocalTime;
+import java.time.*;
 
 public class BookingDTO {
 
     private Long id;
-    private String status;
-    private LocalDate bookingDate; // will now show the slot date
+    private String status; // dynamic status for UI
+    private LocalDate bookingDate;
     private Long slotId;
     private String courseName;
     private String studentEmail;
     private String studentName;
     private LocalTime startTime;
     private LocalTime endTime;
+    private String transmissionType;
 
     public BookingDTO(Booking booking) {
         this.id = booking.getId();
+        this.transmissionType = booking.getTransmissionType().name();
 
         TimeSlot slot = booking.getTimeSlot();
 
@@ -27,13 +28,12 @@ public class BookingDTO {
             this.slotId = slot.getId();
             this.startTime = slot.getStartTime();
             this.endTime = slot.getEndTime();
+            this.bookingDate = slot.getDate();
 
             if (slot.getCourse() != null) {
                 this.courseName = slot.getCourse().getName();
             }
 
-            // Set the bookingDate to the slot's date (so frontend shows correct date)
-            this.bookingDate = slot.getDate();
         }
 
         if (booking.getStudent() != null) {
@@ -41,35 +41,30 @@ public class BookingDTO {
             this.studentName = booking.getStudent().getName();
         }
 
-        // Dynamic status: show COMPLETED if slot already ended
-        this.status = booking.getStatus().name();
-        if (booking.getStatus() == Booking.Status.BOOKED && slot != null && slot.getDate() != null) {
-            LocalDate today = LocalDate.now();
-            LocalTime now = LocalTime.now();
-            if (slot.getDate().isBefore(today) || (slot.getDate().isEqual(today) && slot.getEndTime().isBefore(now))) {
+        // Dynamic status calculation
+        this.status = booking.getStatus().name(); // original DB status
+
+        if (booking.getStatus() == Booking.Status.BOOKED && slot != null
+                && slot.getDate() != null && slot.getEndTime() != null) {
+            ZoneId zone = ZoneId.of("Europe/Stockholm");
+            ZonedDateTime slotEnd = slot.getDate().atTime(slot.getEndTime()).atZone(zone);
+            ZonedDateTime now = ZonedDateTime.now(zone);
+
+            if (slotEnd.isBefore(now)) {
                 this.status = Booking.Status.COMPLETED.name();
             }
         }
     }
 
-    // Getters & setters
+    // Getters and setters...
     public Long getId() { return id; }
     public String getStatus() { return status; }
     public LocalDate getBookingDate() { return bookingDate; }
     public Long getSlotId() { return slotId; }
     public String getCourseName() { return courseName; }
+    public String getTransmissionType() { return transmissionType; }
     public String getStudentEmail() { return studentEmail; }
     public String getStudentName() { return studentName; }
     public LocalTime getStartTime() { return startTime; }
     public LocalTime getEndTime() { return endTime; }
-
-    public void setId(Long id) { this.id = id; }
-    public void setStatus(String status) { this.status = status; }
-    public void setBookingDate(LocalDate bookingDate) { this.bookingDate = bookingDate; }
-    public void setSlotId(Long slotId) { this.slotId = slotId; }
-    public void setCourseName(String courseName) { this.courseName = courseName; }
-    public void setStudentEmail(String studentEmail) { this.studentEmail = studentEmail; }
-    public void setStudentName(String studentName) { this.studentName = studentName; }
-    public void setStartTime(LocalTime startTime) { this.startTime = startTime; }
-    public void setEndTime(LocalTime endTime) { this.endTime = endTime; }
 }

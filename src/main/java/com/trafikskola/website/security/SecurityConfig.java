@@ -8,10 +8,10 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.dao.DaoAuthenticationProvider;
 import org.springframework.security.config.annotation.authentication.configuration.AuthenticationConfiguration;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
-import org.springframework.security.config.http.SessionCreationPolicy;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
@@ -30,13 +30,11 @@ public class SecurityConfig {
         this.jwtFilter = jwtFilter;
     }
 
-    // 1️⃣ Password encoder
     @Bean
     public PasswordEncoder passwordEncoder() {
         return new BCryptPasswordEncoder();
     }
 
-    // 2️⃣ Authentication provider
     @Bean
     public DaoAuthenticationProvider authenticationProvider() {
         DaoAuthenticationProvider provider = new DaoAuthenticationProvider();
@@ -45,7 +43,6 @@ public class SecurityConfig {
         return provider;
     }
 
-    // 3️⃣ Authentication manager
     @Bean
     public AuthenticationManager authenticationManager(AuthenticationConfiguration config) throws Exception {
         return config.getAuthenticationManager();
@@ -64,8 +61,6 @@ public class SecurityConfig {
         return source;
     }
 
-
-    // 4️⃣ Security filter chain
     @Bean
     public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http
@@ -76,47 +71,39 @@ public class SecurityConfig {
                         // Public endpoints
                         .requestMatchers("/api/users/login", "/api/users/register").permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
-                        .requestMatchers(HttpMethod.GET, "/api/courses").permitAll() // public view of courses
+                        .requestMatchers(HttpMethod.GET, "/api/courses").permitAll()
 
-                        // Course management (ADMIN only)
+                        // Courses - Admin only
                         .requestMatchers(HttpMethod.POST, "/api/courses").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.PUT, "/api/courses/**").hasRole("ADMIN")
                         .requestMatchers(HttpMethod.DELETE, "/api/courses/**").hasRole("ADMIN")
-                        .requestMatchers("api/admin").hasRole("ADMIN")
-                        .requestMatchers("api/admin/**").hasRole("ADMIN")
-                        .requestMatchers("api/bookings").hasRole("ADMIN")
-                        .requestMatchers( "/api/admin/slots").hasRole("ADMIN")
-                        .requestMatchers( "/api/admin/slots/**").hasRole("ADMIN")
 
-                        .requestMatchers(HttpMethod.GET, "/api/slots").hasAnyRole("ADMIN","STUDENT")
+                        // Slots
+                        .requestMatchers("/api/admin/slots/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/slots").hasAnyRole("STUDENT","ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/slots/book/**").hasRole("STUDENT")
 
-                        .requestMatchers(HttpMethod.GET, "/api/slots").hasAnyRole("STUDENT", "ADMIN")
-                        .requestMatchers("/api/admin/**").hasRole("ADMIN")
+                        // Bookings
+                        .requestMatchers(HttpMethod.GET,"/api/courses/*/slots").hasRole("STUDENT")
+                        .requestMatchers(HttpMethod.GET, "/api/bookings/my").hasRole("STUDENT")
+                        .requestMatchers(HttpMethod.DELETE, "/api/bookings/**").hasRole("STUDENT")
+
+                        .requestMatchers(HttpMethod.GET,"/api/admin/bookings").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/admin/bookings/**").hasRole("ADMIN")
+                        .requestMatchers("/api/admins/**").hasRole("SUPER_ADMIN")
+                        .requestMatchers("/api/admin/**").hasAnyRole("ADMIN","SUPER_ADMIN")
+
+                        .requestMatchers("/api/auth/forgot-password", "/api/auth/reset-password").permitAll()
+
+                        .requestMatchers("/api/auth/change-password").authenticated()
 
 
-                        // Booking endpoints
-                        .requestMatchers( HttpMethod.GET,"/api/courses/*/slots").hasRole("STUDENT") // Admin sees all bookings
-                        .requestMatchers(HttpMethod.GET, "/api/bookings/my").hasRole( "STUDENT") // Student sees own bookings
-                        .requestMatchers(HttpMethod.DELETE, "/api/bookings/**").hasRole( "STUDENT")
-                        .requestMatchers(HttpMethod.GET, "/api/admin/slots").hasRole("STUDENT")
-                        .requestMatchers(HttpMethod.POST, "/api/slots/book/**").hasRole("STUDENT") // Students book slot
-
-                        .requestMatchers(HttpMethod.GET,"/api/bookings/admin").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.PUT, "/api/bookings/**").hasRole("ADMIN")
-
-
-
-                        // All other requests require authentication
+                        // all other requests need auth
                         .anyRequest().authenticated()
                 )
                 .authenticationProvider(authenticationProvider())
                 .addFilterBefore(jwtFilter, UsernamePasswordAuthenticationFilter.class);
 
-
         return http.build();
     }
-
-
 }
-

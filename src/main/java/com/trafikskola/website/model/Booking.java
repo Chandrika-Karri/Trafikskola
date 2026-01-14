@@ -31,6 +31,10 @@ public class Booking {
     }
 
     @Enumerated(EnumType.STRING)
+    @Column(nullable = false)
+    private TransmissionType transmissionType;
+
+    @Enumerated(EnumType.STRING)
     private Status status;
 
     public enum Status {
@@ -49,6 +53,13 @@ public class Booking {
 
     public void setCourse(Course course) {
         this.course = course;
+    }
+
+    public TransmissionType getTransmissionType() {
+        return transmissionType;
+    }
+    public void setTransmissionType(TransmissionType transmissionType) {
+        this.transmissionType = transmissionType;
     }
 
     public User getStudent() { return student; }
