@@ -19,11 +19,11 @@ The project was tested locally and focuses on learning backend structure, API de
 
 ## Tech Stack
 
-- Java  
-- Spring Boot  
-- Spring Web (REST APIs)  
-- MySQL  
-- Maven  
+- **Java**  
+- **Spring Boot**  
+- **Spring Web (REST APIs)**  
+- **MySQL**  
+- **Maven**  
 
 ---
 
@@ -40,10 +40,15 @@ The project was tested locally and focuses on learning backend structure, API de
 ## Project Structure (simplified)
 
 src/
+
 ├── main/
+
 │ ├── java/ # Controllers and backend logic
+
 │ └── resources/ # application.properties
-├── test/ # Tests (if any)
+
+├── test/ # Tests 
+
 pom.xml # Maven configuration
 
 
@@ -59,28 +64,30 @@ Make sure you have:
 
 ### Steps
 
-1. Clone the repository:
+**1. Clone the repository:**
 ```bash
 git clone https://github.com/Chandrika-Karri/trafikskola-be.git
-
-Create a MySQL database for the project.
+```
+**Create a MySQL database for the project.**
 Update database credentials in:
 
-src/main/resources/application.properties
+**src/main/resources/application.properties**
 
-2. Run the application:
-mvn spring-boot:run
+**2. Run the application:**
 
-3.The backend will start on:
-http://localhost:8080
+- mvn spring-boot:run
+
+**3.The backend will start on:**
+
+- http://localhost:8080
 
 You can test the APIs using Postman or a browser.
 
-4.What I learned
+**4.What I learned**
 
-While working on this project, I learned:
-How to build REST APIs using Spring Boot
-How controllers work in a backend application
-How to connect a Spring Boot app to a MySQL database
-How to run and test a backend locally
-How to structure a backend project properly
+- While working on this project, I learned:
+- How to build REST APIs using Spring Boot
+- How controllers work in a backend application
+- How to connect a Spring Boot app to a MySQL database
+- How to run and test a backend locally
+- How to structure a backend project properly
