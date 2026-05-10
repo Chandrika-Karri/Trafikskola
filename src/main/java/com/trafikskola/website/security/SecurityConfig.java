@@ -69,6 +69,7 @@ public class SecurityConfig {
                 .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         // Public endpoints
+                        .requestMatchers("/", "/health").permitAll()
                         .requestMatchers("/api/users/login", "/api/users/register").permitAll()
                         .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/courses").permitAll()
@@ -79,8 +80,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.DELETE, "/api/courses/**").hasRole("ADMIN")
 
                         // Slots
-                        .requestMatchers("/api/admin/slots/**").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.GET, "/api/slots").hasAnyRole("STUDENT","ADMIN")
+                        .requestMatchers("/api/admin/slots/**").hasAnyRole("SUPER_ADMIN","ADMIN")
+                        .requestMatchers(HttpMethod.GET, "/api/slots").hasAnyRole("STUDENT","SUPER_ADMIN","ADMIN")
                         .requestMatchers(HttpMethod.POST, "/api/slots/book/**").hasRole("STUDENT")
 
                         // Bookings
@@ -88,8 +89,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/bookings/my").hasRole("STUDENT")
                         .requestMatchers(HttpMethod.DELETE, "/api/bookings/**").hasRole("STUDENT")
 
-                        .requestMatchers(HttpMethod.GET,"/api/admin/bookings").hasRole("ADMIN")
-                        .requestMatchers(HttpMethod.PUT, "/api/admin/bookings/**").hasRole("ADMIN")
+                        .requestMatchers(HttpMethod.GET,"/api/admin/bookings").hasAnyRole("SUPER_ADMIN","ADMIN")
+                        .requestMatchers(HttpMethod.PUT, "/api/admin/bookings/**").hasAnyRole("SUPER_ADMIN","ADMIN")
                         .requestMatchers("/api/admins/**").hasRole("SUPER_ADMIN")
                         .requestMatchers("/api/admin/**").hasAnyRole("ADMIN","SUPER_ADMIN")
 
